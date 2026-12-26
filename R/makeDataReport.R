@@ -778,7 +778,7 @@ makeDataReport <- function(data, output=NULL, render=TRUE,
         vnam <- vnames[idx]
 
         ## Check if variable is key/empty
-        preCheckRes <- lapply(preChecks, function(x) eval(call(x, v)))
+        preCheckRes <- runPreChecks(preChecks, v, ...)
         preCheckProblems <- sapply(preCheckRes, function(x) x$problem)
         preCheckMessages <- sapply(preCheckRes, function(x) x$message)
         
@@ -794,7 +794,7 @@ makeDataReport <- function(data, output=NULL, render=TRUE,
           if (!is.na(firstUSClass)) {
             attr(v, "orginalClass") <- vClasses[1]
             class(v) <- treatXasY[[firstUSClass]]
-            preCheckRes <- lapply(preChecks, function(x) eval(call(x, v)))
+            preCheckRes <- runPreChecks(preChecks, v, ...)
             preCheckProblems <- sapply(preCheckRes, function(x) x$problem)
             preCheckMessages <- sapply(preCheckRes, function(x) x$message)
             #preCheckProblems[which(preChecks == "isSupported")] <- FALSE
@@ -1251,4 +1251,19 @@ doCheckLabs <- function(v) {
     return(v)
   }
   return(v)
+}
+
+
+#Run precheck functions on a variable, forwarding matching arguments from "...".
+runPreChecks <- function(preChecks, v, ...) {
+  dots <- list(...)
+  lapply(preChecks, function(x) {
+    fn <- get(x, mode = "function")
+    fnDots <- dots
+    fnFormals <- names(formals(fn))
+    if (!("..." %in% fnFormals)) {
+      fnDots <- fnDots[names(fnDots) %in% fnFormals]
+    }
+    do.call(fn, c(list(v), fnDots))
+  })
 }

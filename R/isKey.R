@@ -7,6 +7,12 @@
 #' 
 #' @param v A variable (vector) to check. All variable types are allowed.
 #' 
+#' @param naAsUnique A logical indicating whether \code{NA} should be counted 
+#' as a unique value. Defaults to \code{FALSE}, so variables containing missing 
+#' values are not considered keys.
+#' 
+#' @param ... Not in use.
+#' 
 #' @return A \code{\link{checkResult}} with three entires: 
 #' \code{$problem} (a logical indicating whether \code{v} is a key),
 #' \code{$message} (if a problem was found, the following message: 
@@ -20,17 +26,22 @@
 #' @examples 
 #' keyVar <- c("a", "b", "c", "d", "e", "f")
 #' notKeyVar <- c("a", "a", "b", "c", "d", "e", "f")
+#' notKeyNAVar <- c("a", "b", "c", "d", "e", NA)
 #' 
 #' isKey(keyVar)
 #' isKey(notKeyVar)
+#' isKey(notKeyNAVar)
+#' isKey(notKeyNAVar, naAsUnique = TRUE)
 #' 
 #' @seealso \code{\link{check}}, \code{\link{allCheckFunctions}}, 
 #' \code{\link{checkFunction}}, \code{\link{checkResult}}
 #' 
 #' @export
-isKey <- function(v) {
+isKey <- function(v, naAsUnique = FALSE, ...) {
   out <- list(problem = FALSE, message = "", problemValues = NULL)
-  if (length(unique(v)) == length(v) & !any(class(v) %in% c("numeric", "integer", "Date"))) {
+  isNumericLike <- any(class(v) %in% c("numeric", "integer", "Date"))
+  hasUniqueValues <- length(unique(v)) == length(v)
+  if (!isNumericLike && hasUniqueValues && (isTRUE(naAsUnique) || !anyNA(v))) {
     out$problem <- TRUE
     out$message <- "The variable is a key (distinct values for each observation)." 
   }

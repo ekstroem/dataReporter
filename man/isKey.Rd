@@ -4,10 +4,16 @@
 \alias{isKey}
 \title{Check if a variable qualifies as a key}
 \usage{
-isKey(v)
+isKey(v, naAsUnique = FALSE, ...)
 }
 \arguments{
 \item{v}{A variable (vector) to check. All variable types are allowed.}
+
+\item{naAsUnique}{A logical indicating whether \code{NA} should be counted 
+as a unique value. Defaults to \code{FALSE}, so variables containing missing 
+values are not considered keys.}
+
+\item{...}{Not in use.}
 }
 \value{
 A \code{\link{checkResult}} with three entires: 
@@ -30,9 +36,12 @@ values for each observation.
 \examples{
 keyVar <- c("a", "b", "c", "d", "e", "f")
 notKeyVar <- c("a", "a", "b", "c", "d", "e", "f")
+notKeyNAVar <- c("a", "b", "c", "d", "e", NA)
 
 isKey(keyVar)
 isKey(notKeyVar)
+isKey(notKeyNAVar)
+isKey(notKeyNAVar, naAsUnique = TRUE)
 
 }
 \seealso{
